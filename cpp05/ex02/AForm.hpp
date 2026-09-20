@@ -6,7 +6,7 @@
 /*   By: wshee <wshee@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/27 13:57:05 by wshee             #+#    #+#             */
-/*   Updated: 2026/03/28 16:27:04 by wshee            ###   ########.fr       */
+/*   Updated: 2026/09/20 11:14:46 by wshee            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,8 @@ class Bureaucrat;
 
 // Abstract class
 class AForm {
+    // the child class annot access these attributes directly
+    // not able to modify these value in child
     private:
         const std::string _name;
         bool _isSigned;

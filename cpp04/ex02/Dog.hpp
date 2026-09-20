@@ -18,4 +18,7 @@ class Dog : public AAnimal
 		const Brain* getBrain() const;
 };
 
+// Note: if a child class does not override the virtual function of the abstract base class
+// the child class will become an abstract class too
+
 # endif

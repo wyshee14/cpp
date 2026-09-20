@@ -4,6 +4,8 @@
 
 int main()
 {
+	// AAnimal is abstract, but it allows polymorphism
+	// creates a Dog object and stores its address in an AAnimal *pointer
 	AAnimal* dog = new Dog();
 	AAnimal* cat = new Cat();
 	dog->makeSound();
