@@ -1,13 +1,12 @@
 #ifndef SPAN_HPP
 # define SPAN_HPP
 
-# include <iostream>
+# include <vector>
 
-template <typename T>
 class Span
 {
     private:
-        T *_container;
+        std::vector<int> _container;
         unsigned int _size;
 
     public:
@@ -15,9 +14,11 @@ class Span
         Span(const Span &copy);
         Span &operator=(const Span &other);
         ~Span();
-        void addNumber( int number );
+        void addNumber( const int number );
+        void addMultipleNumbers(std::vector<int>::const_iterator begin, std::vector<int>::const_iterator end);
         unsigned int shortestSpan();
         unsigned int longestSpan();
+        void printSpan();
 };
 
 #endif
