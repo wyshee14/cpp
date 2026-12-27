@@ -4,7 +4,10 @@ CC = c++
 
 CFLAGS = -Wall -Wextra -Werror -std=c++98 -fsanitize=address
 
-SRC = main.cpp #PmergeMe.cpp
+# ./PmergeMe 7 3 9 1 8 2 6 5 4 10 11
+# ./PmergeMe $(shuf -i 1-100000 -n 3000 | tr "\n" " ")
+
+SRC = main.cpp
 
 OBJ = $(SRC:.cpp=.o)
 

@@ -6,18 +6,18 @@
 #include <iostream>
 #include <string>
 #include <cstdlib>		//strtol()
-#include <climits>
-#include <algorithm>
+#include <climits>		// INT_MAX
+#include <algorithm>	//lower_bound() / min() / max()
+#include <sys/time.h>	// gettimeofday
+#include <iomanip>
 
 template <typename Container>
 class PmergeMe
 {
-	private:
-		Container _container;
-
 	public:
 		PmergeMe(int ac, char **av) 
 		{
+			_startTime = timeNow();
 			for (int i = 1; i < ac; i++)
 			{
 				std::string str(av[i]);
@@ -28,8 +28,7 @@ class PmergeMe
 						throw std::invalid_argument("Argument is not a number");
 					}
 				}
-				char *end;
-				long n = std::strtol(av[i], &end, 10);
+				long n = std::strtol(av[i], NULL, 10);	//convert string to long
 				if (n < 1 || n > INT_MAX)	// 0 is not a positive number
 				{
 					throw std::invalid_argument("Not a valid positive integer");
@@ -40,10 +39,12 @@ class PmergeMe
 				_container.push_back(number);
 			}
 		};
+
 		PmergeMe(const PmergeMe &copy)
 		{
 			*this = copy;
 		};
+
 		PmergeMe &operator=(const PmergeMe &other)
 		{
 			if (this != &other)
@@ -52,7 +53,23 @@ class PmergeMe
 			}
 			return *this;
 		};
+
 		~PmergeMe() {};
+
+		const Container getContainer() const 
+		{
+			return _container;
+		};
+
+		double getStartTime() const
+		{
+			return _startTime;
+		}
+
+		double getTimeUsed() const
+		{
+			return _timeUsed;
+		}
 
 		void printContainer(const Container &c)
 		{
@@ -64,13 +81,21 @@ class PmergeMe
 
 		void sortNumbers()
 		{
-			std::cout << "Before: " ;
-			printContainer(_container);
-
 			fordJohnsonSort(_container);
+			double end = timeNow();
+			_timeUsed = end - getStartTime();
+		}
 
-			std::cout << "After: " ;
-			printContainer(_container);
+	private:
+		Container _container;
+		double _startTime;
+		double _timeUsed;
+
+		double timeNow()
+		{
+			struct timeval tv;
+			gettimeofday(&tv, NULL);
+			return tv.tv_sec * 1000000.0 + tv.tv_usec;	// returns in microsecond
 		}
 
 		void fordJohnsonSort(Container &c)
@@ -94,12 +119,6 @@ class PmergeMe
 				small.push_back(std::min(c[i], c[i + 1]));
 			}
 
-			std::cout << "big: ";
-			printContainer(big);
-			std::cout << "small: ";
-			printContainer(small);
-			std::cout << "straggler: " << straggler << std::endl;
-
 			// recursion of the big until the size is 1
 			Container sortedBig = big;
 			fordJohnsonSort(sortedBig);
@@ -117,10 +136,6 @@ class PmergeMe
 					}
 				}
 			}
-			std::cout << "sortedbig: ";
-			printContainer(sortedBig);
-			std::cout << "partner: ";
-			printContainer(partners);
 
 			// main chain, push the small[0]
 			Container mainChain;
@@ -148,15 +163,22 @@ class PmergeMe
 					else
 					{
 						value = partners[idx - 1];
-						limit = std::find(mainChain.begin(), mainChain.end(), sortedBig[idx - 1]);
+						limit = std::find(mainChain.begin(), mainChain.end(), sortedBig[idx - 1]);	// find the partner
 					}
+					// binary search on where to insert
+					// Returns the first element ≥ value in a sorted range
+					// example vect = [6,8,9], given value is 7, return value is the pointer to 8
 					typename Container::iterator pos = std::lower_bound(mainChain.begin(), limit, value);
+					// insertion may affects the time
+					// vector: shifts everything after the insert position, always the tail
+					// deque: shifts whichever is shorter
 					mainChain.insert(pos, value);
-					prev = cur;		// move to next jacobstal group
 				}
+				prev = cur;		// move to next jacobstal group (3,5,11....)
 			}
-			c = mainChain;
+			c = mainChain;	// sortedBig is the sorted main, continue on next recursion
 		};
+
 		size_t jacobsthal(size_t k)
 		{
 			size_t a = 0; 
