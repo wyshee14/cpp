@@ -1,8 +1,5 @@
 #include "PmergeMe.hpp"
 #include <iostream>
-#include <string>
-#include <cstdlib>		//strtol()
-#include <climits>
 
 int main(int ac, char **av)
 {
@@ -12,27 +9,14 @@ int main(int ac, char **av)
 		return 1;
 	}
 
-	PmergeMe pmerge;
-
-	for (int i = 1; i < ac; i++)
+	try
 	{
-		std::string str(av[i]);
-		for (size_t j = 0; j < str.size(); j++)
-		{
-			if (!std::isdigit(static_cast<unsigned char>(str[j])))
-			{
-				std::cerr << "Not a valid positive integer" << std::endl;
-				return 1;
-			}
-		}
-		char *end;
-		long n = std::strtol(av[i], &end, 10);
-		if (n < 1 || n > INT_MAX)
-		{
-			std::cerr << n <<  ": Not a valid positive integer" << std::endl;
-			return 1;
-		}
-		pmerge.addNumbers(n);
+		PmergeMe<std::vector<int> > vectorSorter(ac, av);
+		vectorSorter.sortNumbers();
 	}
-	pmerge.printContainers();
+	catch(const std::exception& e)
+	{
+		std::cerr << e.what() << std::endl;
+	}
+	return 0;
 }

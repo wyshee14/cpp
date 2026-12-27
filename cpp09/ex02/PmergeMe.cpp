@@ -5,34 +5,43 @@ PmergeMe::PmergeMe() {}
 
 PmergeMe::PmergeMe(const PmergeMe &copy)
 {
-    *this = copy;
+	*this = copy;
 }
 
 PmergeMe &PmergeMe::operator=(const PmergeMe &other)
 {
-    if (this != &other)
-    {
-        this->_container1 = other._container1;
-        this->_container2 = other._container2;
-    }
-    return *this;
+	if (this != &other)
+	{
+		this->_container = other._container;
+	}
+	return *this;
 }
 
 PmergeMe::~PmergeMe() {}
 
 void PmergeMe::addNumbers(long n)
 {
-    _container1.push_back(static_cast<int>(n));
-    _container2.push_back(static_cast<int>(n));
+	_container.push_back(static_cast<int>(n));
 }
 
 void PmergeMe::printContainers()
 {
-    std::cout << "----Vector----" << std::endl;
-    for(std::vector<int>::iterator it = _container1.begin(); it != _container1.end(); it++)
+	for(Container::iterator it = _container.begin(); it != _container.end(); it++)
 		std::cout << *it << std::endl;
-    
-    std::cout << "----Deque----" << std::endl;
-    for(std::deque<int>::iterator it = _container2.begin(); it != _container2.end(); it++)
-		std::cout << *it << std::endl;
+}
+
+void PmergeMe::fordJohnsonSort(Container &n)
+{
+	//1. resursively divide the numbers into pair + sort the big elements
+	//2. main chain and pend list
+	//3. binary insert pend into main using jacobstal number
+	if (n.size() <= 1)
+		return ;
+	Cont a;
+	Cont b;
+	Cont straggler;
+	if (n.size() % 2 != 0)
+	{
+		straggler.push_back(n[n.size() - 1]);
+	}
 }
