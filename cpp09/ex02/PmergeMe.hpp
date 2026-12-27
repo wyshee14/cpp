@@ -54,7 +54,7 @@ class PmergeMe
 		};
 		~PmergeMe() {};
 
-		void printContainer(Container &c)
+		void printContainer(const Container &c)
 		{
 			typedef typename Container::const_iterator Iterator;
 			for(Iterator it = c.begin(); it != c.end(); it++)
@@ -67,13 +67,13 @@ class PmergeMe
 			std::cout << "Before: " ;
 			printContainer(_container);
 
-			fordJohnsonSort(_container, 1);
+			fordJohnsonSort(_container);
 
 			std::cout << "After: " ;
 			printContainer(_container);
 		}
 
-		void fordJohnsonSort(Container &c, int pairNumbers)
+		void fordJohnsonSort(Container &c)
 		{
 			//1. resursively divide the numbers into pair + sort the big elements
 			//2. main chain and pend list
@@ -83,13 +83,10 @@ class PmergeMe
 
 			Container big;
 			Container small;
-			int straggler;
-			int pairLevel = 2 * pairNumbers;
-			int hasStraggler = _container.size() % pairLevel;
-			if (hasStraggler != 0)
-			{
+			int straggler = 0;
+			bool hasStraggler = (c.size() % 2 != 0);
+			if (hasStraggler)
 				straggler = c[c.size() - 1];
-			}
 			// divide the numbers into pairs and sort each pair
 			for(size_t i = 0; i + 1 < c.size(); i += 2)
 			{
@@ -105,7 +102,7 @@ class PmergeMe
 
 			// recursion of the big until the size is 1
 			Container sortedBig = big;
-			fordJohnsonSort(sortedBig, pairLevel);
+			fordJohnsonSort(sortedBig);
 
 			// find back the partners
 			Container partners;
@@ -120,15 +117,58 @@ class PmergeMe
 					}
 				}
 			}
+			std::cout << "sortedbig: ";
+			printContainer(sortedBig);
+			std::cout << "partner: ";
+			printContainer(partners);
 
 			// main chain, push the small[0]
-			Container main;
-			main.push_back(partners[0]);
+			Container mainChain;
+			mainChain.push_back(partners[0]);
 			for (size_t i = 0; i < sortedBig.size(); i++)
 			{
-				main.push_back(sortedBig[i]);
+				mainChain.push_back(sortedBig[i]);
 			}
+
+			size_t m = partners.size() + (hasStraggler ? 1 : 0);
+
+			size_t prev = 1;	// b1 already in the chain
+			for (size_t k = 3; prev < m; k++)	// jacobsthal starts at group 3
+			{
+				size_t cur = std::min(jacobsthal(k), m);		//end of the current group
+				for (size_t idx = cur; idx > prev; idx--)
+				{
+					int value;
+					typename Container::iterator limit;
+					if (hasStraggler && idx == m)
+					{
+						value = straggler;
+						limit = mainChain.end();
+					}
+					else
+					{
+						value = partners[idx - 1];
+						limit = std::find(mainChain.begin(), mainChain.end(), sortedBig[idx - 1]);
+					}
+					typename Container::iterator pos = std::lower_bound(mainChain.begin(), limit, value);
+					mainChain.insert(pos, value);
+					prev = cur;		// move to next jacobstal group
+				}
+			}
+			c = mainChain;
 		};
+		size_t jacobsthal(size_t k)
+		{
+			size_t a = 0; 
+			size_t b = 1;
+			for (size_t i = 0; i < k; i++)
+			{
+				size_t t = b + 2 * a;
+				a = b;
+				b = t;
+			}
+			return a;
+		}
 };
 
 #endif
